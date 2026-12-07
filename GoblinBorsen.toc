@@ -1,0 +1,24 @@
+## Interface: 16001
+## Title: GoblinBörsen
+## Notes: En fiktiv kryptomarknad i Azeroth. Köp, sälj och följ kurserna med låtsaspengar.
+## Author: Du
+## Version: 3.1
+## SavedVariables: GoblinBorsenDB
+## SavedVariablesPerCharacter: GoblinBorsenWallet
+## IconTexture: Interface\Icons\INV_Misc_Coin_01
+## AddonCompartmentFunc: GoblinBorsen_OnAddonCompartmentClick
+
+Nyckel.lua
+Engine.lua
+GoblinBorsen.lua
+Ordrar.lua
+Version.lua
+Sasong.lua
+Insider.lua
+Vadslagning.lua
+Specialmynt.lua
+Installningar.lua
+Portfolj.lua
+Rugpull.lua
+Dungeons.lua
+Sabotage.lua
