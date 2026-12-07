@@ -1,0 +1,50 @@
+# Bygger GoblinBorsen-zip med build.sh.
+#
+# - Varje push till main och varje pull request: zip-filen sparas som artifact
+#   (Actions -> körningen -> Artifacts längst ner).
+# - En tagg som v3.2: zip-filen läggs dessutom upp som en GitHub Release.
+#   Taggen måste stämma med "## Version:" i GoblinBorsen_dev.toc.
+# - Kan också startas för hand: Actions -> Bygg -> Run workflow.
+
+name: Bygg
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write   # behövs för att skapa releaser
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Kontrollera att taggen stämmer med versionen
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version=$(sed -n 's/^##[[:space:]]*Version:[[:space:]]*//p' GoblinBorsen_dev.toc | tr -d '\r' | head -n1)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Taggen $GITHUB_REF_NAME stämmer inte med versionen $version i GoblinBorsen_dev.toc"
+            exit 1
+          fi
+
+      - name: Bygg
+        run: bash build.sh
+
+      - name: Spara zip-filen
+        uses: actions/upload-artifact@v4
+        with:
+          name: GoblinBorsen
+          path: dist/*.zip
+
+      - name: Skapa release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
+          generate_release_notes: true

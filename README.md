@@ -77,6 +77,29 @@ build.bat              Windows (eller dubbelklicka)
 Zip-filen hamnar i `dist/`. Med `-Install` / `--install` installeras den
 dessutom i `..\GoblinBorsen`.
 
+### Släppa en ny version
+
+GitHub bygger zip-filen automatiskt (`.github/workflows/build.yml`). En tagg
+som `v3.2` blir en Release med zip-filen att ladda ner och dela med gänget.
+
+1. Höj `## Version:` i `GoblinBorsen_dev.toc`, t.ex. till `3.2`.
+2. Committa och tagga med samma version (taggen måste stämma, annars stoppas bygget):
+   ```
+   git add -A
+   git commit -m "Version 3.2"
+   git tag v3.2
+   git push
+   git push origin v3.2
+   ```
+3. Hämta zip-filen under *Releases* på GitHub när bygget är klart.
+
+Varje push till `main` byggs också. Den zip-filen hittar du under
+*Actions → körningen → Artifacts*. Bygget kan även startas för hand under
+*Actions → Bygg → Run workflow*.
+
+Släpp gärna nya versioner under veckan. Se till att alla har uppdaterat före
+måndag, så slås det nya på samtidigt för alla.
+
 Nya funktioner slås på först när nästa säsong börjar, så att en ny version
 inte ändrar spelet mitt i veckan. Läs mer i:
 
