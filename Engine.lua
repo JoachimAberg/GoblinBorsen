@@ -52,6 +52,8 @@ function E.SeasonEnd(season)
 end
 
 -- q = antal "kvanta" per KR; priset sparas som ett heltal k och är k / q
+-- feature = "namn": myntet finns först när funktionen slagits på (se Funktioner.lua).
+-- Nya mynt läggs alltid sist så att de gamla inte påverkas.
 E.COINS = {
     { id = "GBC", eventScale = 0.3, fvDaily = 0.05, depth = 3, shortRate = 0.0005, blurb = "Goblinernas eget mynt. Stabilt. Stiger när Boizen minar.",  name = "Goblincoin",   seed = 101, base = 100,  q = 1e6, vol = 0.005, revert = 0.002,
       eventChance = 0.004, hype = 0.35, fear = 0.5, events = { pump = 0.5, dump = 0.5 } },
@@ -97,6 +99,10 @@ for i, c in ipairs(E.COINS) do
     end
     c.fvComp = 0
 end
+-- Alla mynt, även de som inte slagits på än. E.COINS/E.BY_ID filtreras vid
+-- inloggning av ns.ApplyCoinFeatures (Funktioner.lua).
+E.ALL_COINS = {}
+for i, c in ipairs(E.COINS) do E.ALL_COINS[i] = c end
 
 ---------------------------------------------------------------------
 -- Deterministisk slump (32-bitars hash, exakt i flyttal)

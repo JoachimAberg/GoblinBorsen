@@ -112,7 +112,7 @@ local ToggleSocial = function() end
 -- cat = "own" för bekräftelser på dina egna affärer (kan stängas av i inställningarna)
 local function Print(msg, cat)
     if cat == "own" and DB and DB.ownInChat == false then return end
-    DEFAULT_CHAT_FRAME:AddMessage("|cffffd100GoblinBörsen:|r " .. msg)
+    DEFAULT_CHAT_FRAME:AddMessage("|cffffd100" .. ns.TITLE .. ":|r " .. msg)
 end
 
 local function PlaySnd(name)
@@ -1052,9 +1052,9 @@ local function MakeButton(parent, text, w, onClick)
 end
 
 local function CreateUI()
-    local ok, f = pcall(CreateFrame, "Frame", "GoblinBorsenFrame", UIParent, "BasicFrameTemplateWithInset")
+    local ok, f = pcall(CreateFrame, "Frame", ns.NAME .. "Frame", UIParent, "BasicFrameTemplateWithInset")
     if not ok or not f then
-        f = CreateFrame("Frame", "GoblinBorsenFrame", UIParent, "BackdropTemplate")
+        f = CreateFrame("Frame", ns.NAME .. "Frame", UIParent, "BackdropTemplate")
         f:SetBackdrop({
             bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
             edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
@@ -1078,14 +1078,14 @@ local function CreateUI()
         DB.pos = { point, relPoint, x, y }
     end)
     if DB.pos then f:SetPoint(DB.pos[1], UIParent, DB.pos[2], DB.pos[3], DB.pos[4]) else f:SetPoint("CENTER") end
-    tinsert(UISpecialFrames, "GoblinBorsenFrame")
+    tinsert(UISpecialFrames, ns.NAME .. "Frame")
 
     local title = f.TitleText
     if not title then
         title = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         title:SetPoint("TOP", 0, -6)
     end
-    title:SetText("GoblinBörsen")
+    title:SetText(ns.TITLE)
 
     -- Vänster: mynten
     for i, c in ipairs(COINS) do CreateCoinRow(i, c) end
@@ -1303,7 +1303,8 @@ local function ToggleUI()
     ui:SetShown(not ui:IsShown())
 end
 
-function GoblinBorsen_OnAddonCompartmentClick()
+-- Globalt namn måste matcha AddonCompartmentFunc i .toc-filen
+_G[ns.NAME .. "_OnAddonCompartmentClick"] = function()
     ToggleUI()
 end
 
@@ -1321,7 +1322,7 @@ end
 
 local function MinimapTooltip(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-    GameTooltip:AddLine("GoblinBörsen")
+    GameTooltip:AddLine(ns.TITLE)
     if syncing then
         GameTooltip:AddLine("Synkar marknaden...", 1, 1, 1)
     else
@@ -1340,7 +1341,7 @@ local function MinimapTooltip(self)
 end
 
 local function CreateMinimapButton()
-    local b = CreateFrame("Button", "GoblinBorsenMinimapButton", Minimap)
+    local b = CreateFrame("Button", ns.NAME .. "MinimapButton", Minimap)
     minimapButton = b
     b:SetSize(31, 31)
     b:SetFrameStrata("MEDIUM")
@@ -1392,7 +1393,7 @@ end
 --   * guild och grupp/raid
 --   * viskningar till vänner (lärs in automatiskt när ni hört varandra)
 ---------------------------------------------------------------------
-local PREFIX = "GoblinBorsen"
+local PREFIX = ns.NAME -- dev-versionen pratar på egen prefix och stör inte gänget
 local PROTO = "1"
 local SEP = "~"
 local MAX_FEED = 40
@@ -1882,9 +1883,9 @@ end
 -- Panelen
 ---------------------------------------------------------------------
 local function CreateSocial()
-    local ok, f = pcall(CreateFrame, "Frame", "GoblinBorsenSocial", ui, "BasicFrameTemplateWithInset")
+    local ok, f = pcall(CreateFrame, "Frame", ns.NAME .. "Social", ui, "BasicFrameTemplateWithInset")
     if not ok or not f then
-        f = CreateFrame("Frame", "GoblinBorsenSocial", ui, "BackdropTemplate")
+        f = CreateFrame("Frame", ns.NAME .. "Social", ui, "BackdropTemplate")
         f:SetBackdrop({
             bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
             edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
@@ -2020,13 +2021,14 @@ end
 local events = CreateFrame("Frame")
 events:SetScript("OnEvent", function(self, event, ...)
     if event == "PLAYER_LOGIN" then
-        GoblinBorsenDB = GoblinBorsenDB or {}
-        DB = GoblinBorsenDB
+        _G[ns.SV_DB] = _G[ns.SV_DB] or {}
+        DB = _G[ns.SV_DB]
+        ns.ApplyCoinFeatures() -- innan plånbok och marknad, så att bara påslagna mynt kommer med
         DB.news = DB.news or {}
         DB.minimap = DB.minimap or { angle = 200, hide = false }
         if DB.newsInChat == nil then DB.newsInChat = true end
-        GoblinBorsenWallet = GoblinBorsenWallet or NewWallet()
-        W = GoblinBorsenWallet
+        _G[ns.SV_WALLET] = _G[ns.SV_WALLET] or NewWallet()
+        W = _G[ns.SV_WALLET]
         W.shorts = W.shorts or {}
 
         LoadMarket()
@@ -2074,9 +2076,8 @@ events:RegisterEvent("PLAYER_LOGIN")
 ---------------------------------------------------------------------
 -- Kommandon
 ---------------------------------------------------------------------
-SLASH_GOBLINBORSEN1 = "/borsen"
-SLASH_GOBLINBORSEN2 = "/goblinborsen"
-SlashCmdList["GOBLINBORSEN"] = function(input)
+for i, cmd in ipairs(ns.SLASH_COMMANDS) do _G["SLASH_" .. ns.SLASH .. i] = cmd end
+SlashCmdList[ns.SLASH] = function(input)
     local cmd = strtrim((input or ""):lower())
     if RunHooks("OnSlash", cmd, input or "") then return end
     if cmd == "minimap" then
@@ -2106,8 +2107,8 @@ SlashCmdList["GOBLINBORSEN"] = function(input)
             AddFriend(strtrim((input or ""):gsub("^%s*%S+", "")))
         end
     elseif cmd == "reset" then
-        GoblinBorsenWallet = NewWallet()
-        W = GoblinBorsenWallet
+        _G[ns.SV_WALLET] = NewWallet()
+        W = _G[ns.SV_WALLET]
         Print("Ny plånbok med " .. FormatKR(START_CASH) .. ". Lycka till!")
         RefreshUI()
     else
@@ -2161,7 +2162,7 @@ ns.G = {
     TotalValue = function() return TotalValue() end,
     SendStatus = function() SendStatus() end,
     NewWallet = NewWallet,
-    SetWallet = function(w) GoblinBorsenWallet = w; W = w end,
+    SetWallet = function(w) _G[ns.SV_WALLET] = w; W = w end,
     Sound = PlaySnd,
     Alert = ScreenAlert,
 }

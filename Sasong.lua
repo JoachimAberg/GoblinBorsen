@@ -63,6 +63,7 @@ local function Rollover(current)
     nw.lastSeasonPlace = place
     G.SetWallet(nw)
     G.Print(string.format("Säsong %d har börjat. Du har %s. Lycka till!", current, G.FormatKR(G.START_CASH)))
+    ns.AnnounceFeatures(current)
     G.AddFeed({ t = time(), name = "Börsen", kind = "SEASON", coin = "", kr = current }, false)
     G.SendStatus()
     G.RefreshUI()

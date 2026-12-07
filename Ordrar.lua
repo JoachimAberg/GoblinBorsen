@@ -128,9 +128,9 @@ end)
 ---------------------------------------------------------------------
 local function CreatePanel()
     local ui = G.UI()
-    local ok, f = pcall(CreateFrame, "Frame", "GoblinBorsenOrders", ui, "BasicFrameTemplateWithInset")
+    local ok, f = pcall(CreateFrame, "Frame", ns.NAME .. "Orders", ui, "BasicFrameTemplateWithInset")
     if not ok or not f then
-        f = CreateFrame("Frame", "GoblinBorsenOrders", ui, "BackdropTemplate")
+        f = CreateFrame("Frame", ns.NAME .. "Orders", ui, "BackdropTemplate")
         f:SetBackdrop({
             bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
             edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
@@ -280,7 +280,7 @@ end)
 ns.On("OnSlash", function(cmd)
     if cmd == "ordrar" or cmd == "order" then
         local ui = G.UI()
-        if not ui or not ui:IsShown() then SlashCmdList["GOBLINBORSEN"]("") end
+        if not ui or not ui:IsShown() then SlashCmdList[ns.SLASH]("") end
         ns.Actions.ToggleOrders()
         return true
     end

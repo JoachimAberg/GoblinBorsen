@@ -32,9 +32,9 @@ end
 
 local function CreatePanel()
     local ui = G.UI()
-    local ok, f = pcall(CreateFrame, "Frame", "GoblinBorsenSettings", ui, "BasicFrameTemplateWithInset")
+    local ok, f = pcall(CreateFrame, "Frame", ns.NAME .. "Settings", ui, "BasicFrameTemplateWithInset")
     if not ok or not f then
-        f = CreateFrame("Frame", "GoblinBorsenSettings", ui, "BackdropTemplate")
+        f = CreateFrame("Frame", ns.NAME .. "Settings", ui, "BackdropTemplate")
         f:SetBackdrop({
             bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
             edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
@@ -112,7 +112,7 @@ ns.On("OnSlash", function(cmd)
         return true
     elseif cmd == "inställningar" or cmd == "installningar" or cmd == "inst" then
         local ui = G.UI()
-        if not ui or not ui:IsShown() then SlashCmdList["GOBLINBORSEN"]("") end
+        if not ui or not ui:IsShown() then SlashCmdList[ns.SLASH]("") end
         ns.Actions.ToggleSettings()
         return true
     end

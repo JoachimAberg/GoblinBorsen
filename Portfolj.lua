@@ -62,9 +62,9 @@ end
 
 local function CreatePanel()
     local ui = G.UI()
-    local ok, f = pcall(CreateFrame, "Frame", "GoblinBorsenPortfolio", ui, "BasicFrameTemplateWithInset")
+    local ok, f = pcall(CreateFrame, "Frame", ns.NAME .. "Portfolio", ui, "BasicFrameTemplateWithInset")
     if not ok or not f then
-        f = CreateFrame("Frame", "GoblinBorsenPortfolio", ui, "BackdropTemplate")
+        f = CreateFrame("Frame", ns.NAME .. "Portfolio", ui, "BackdropTemplate")
         f:SetBackdrop({
             bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
             edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
@@ -221,7 +221,7 @@ ns.On("OnLogin", function() G = ns.G end)
 ns.On("OnSlash", function(cmd)
     if cmd == "portfölj" or cmd == "portfolj" or cmd == "p" then
         local ui = G.UI()
-        if not ui or not ui:IsShown() then SlashCmdList["GOBLINBORSEN"]("") end
+        if not ui or not ui:IsShown() then SlashCmdList[ns.SLASH]("") end
         ns.Actions.TogglePortfolio()
         return true
     end
